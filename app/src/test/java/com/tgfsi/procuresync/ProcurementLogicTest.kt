@@ -32,4 +32,38 @@ class ProcurementLogicTest {
         assertEquals(4111.61, breakdown.vatAmount, 0.001)
         assertEquals("PHP 38,375.00", ProcureSyncCalculator.formatPhp(breakdown.grossTotal))
     }
+
+    @Test
+    fun rfpSchedule_existingSupplierAdds30Days_andSubtractsDownpayment() {
+        // TC-F07: Existing supplier with 30-day credit term from 2026-12-01 -> 2026-12-31
+        val result = ProcureSyncCalculator.calculateRfpSchedule(
+            awardDate = "2026-12-01",
+            requestedCreditDays = 30,
+            isFirstTimeSupplier = false,
+            poAmount = 38375.00,
+            downpayment = 8375.00
+        )
+
+        assertEquals("2026-12-31", result.dueDate)
+        assertEquals(30, result.effectiveCreditDays)
+        assertEquals(false, result.isFirstPurchaseLockApplied)
+        assertEquals(30000.00, result.netPayable, 0.001)
+    }
+
+    @Test
+    fun rfpSchedule_firstTimeSupplierLockedToZeroDays_paymentFirst() {
+        // FR-09 / BN-06: First-time supplier is locked to 0 credit days regardless of requested 30 days
+        val result = ProcureSyncCalculator.calculateRfpSchedule(
+            awardDate = "2026-12-15",
+            requestedCreditDays = 30,
+            isFirstTimeSupplier = true,
+            poAmount = 25000.00,
+            downpayment = 0.00
+        )
+
+        assertEquals("2026-12-15", result.dueDate)
+        assertEquals(0, result.effectiveCreditDays)
+        assertEquals(true, result.isFirstPurchaseLockApplied)
+        assertEquals(25000.00, result.netPayable, 0.001)
+    }
 }

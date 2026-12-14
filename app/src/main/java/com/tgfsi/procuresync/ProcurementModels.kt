@@ -3,6 +3,8 @@ package com.tgfsi.procuresync
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Locale
 
 /**
@@ -36,6 +38,29 @@ data class PoRecord(
     val vatAmount: Double,
     val quoteCount: Int,
     val exceptionReason: String
+)
+
+/**
+ * Data class representing a generated Request for Payment (RFP) schedule record (Module M5).
+ */
+data class RfpRecord(
+    val poNumber: String,
+    val awardDate: String,
+    val dueDate: String,
+    val supplierStatus: String,
+    val requestedCreditDays: Int,
+    val effectiveCreditDays: Int,
+    val isFirstPurchaseLockApplied: Boolean,
+    val poAmount: Double,
+    val downpayment: Double,
+    val netPayable: Double
+)
+
+data class RfpCalculationResult(
+    val dueDate: String,
+    val effectiveCreditDays: Int,
+    val isFirstPurchaseLockApplied: Boolean,
+    val netPayable: Double
 )
 
 /**
@@ -108,6 +133,61 @@ object ProcureSyncCalculator {
             maximumFractionDigits = 2
         }
         return "PHP ${formatter.format(amount)}"
+    }
+
+    /**
+     * Validates an ISO date string (YYYY-MM-DD) using minSdk 24-compatible SimpleDateFormat.
+     */
+    fun isValidIsoDate(dateStr: String): Boolean {
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            isLenient = false
+        }
+        return try {
+            sdf.parse(dateStr.trim()) != null
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /**
+     * Adds [days] to an ISO date string (YYYY-MM-DD) using Calendar (minSdk 24-safe).
+     */
+    fun addDaysToIsoDate(dateStr: String, days: Int): String {
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            isLenient = false
+        }
+        val parsed = sdf.parse(dateStr.trim())
+            ?: throw IllegalArgumentException("Invalid date format: $dateStr")
+        val calendar = Calendar.getInstance(Locale.US).apply {
+            time = parsed
+            add(Calendar.DAY_OF_MONTH, days)
+        }
+        return sdf.format(calendar.time)
+    }
+
+    /**
+     * Computes RFP payment due date and net payable (PP-13, FR-09, FR-15, TC-F07).
+     * First-time suppliers are locked to 0 credit days (Payment First).
+     */
+    fun calculateRfpSchedule(
+        awardDate: String,
+        requestedCreditDays: Int,
+        isFirstTimeSupplier: Boolean,
+        poAmount: Double,
+        downpayment: Double
+    ): RfpCalculationResult {
+        val effectiveDays = if (isFirstTimeSupplier) 0 else requestedCreditDays
+        val dueDate = addDaysToIsoDate(awardDate, effectiveDays)
+        val poBd = BigDecimal.valueOf(poAmount).setScale(2, RoundingMode.HALF_UP)
+        val downBd = BigDecimal.valueOf(downpayment).setScale(2, RoundingMode.HALF_UP)
+        val netBd = poBd.subtract(downBd).setScale(2, RoundingMode.HALF_UP)
+
+        return RfpCalculationResult(
+            dueDate = dueDate,
+            effectiveCreditDays = effectiveDays,
+            isFirstPurchaseLockApplied = isFirstTimeSupplier,
+            netPayable = netBd.toDouble()
+        )
     }
 }
 

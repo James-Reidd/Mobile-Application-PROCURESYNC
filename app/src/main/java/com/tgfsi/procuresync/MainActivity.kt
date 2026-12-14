@@ -51,6 +51,23 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvPoOutputTitle: TextView
     private lateinit var tvPoOutput: TextView
 
+    // Feature 3: RFP Payment Due Date & Credit-Term Calculator (Module M5: FR-09, FR-15, PP-13)
+    private val rfpRecords = mutableListOf<RfpRecord>()
+    private lateinit var btnRfpAutofillPo: Button
+    private lateinit var etRfpPoNumber: EditText
+    private lateinit var etRfpAwardDate: EditText
+    private lateinit var etRfpSupplierStatus: EditText
+    private lateinit var btnRfpSetExisting: Button
+    private lateinit var btnRfpSetFirstTime: Button
+    private lateinit var etRfpCreditDays: EditText
+    private lateinit var etRfpPoAmount: EditText
+    private lateinit var etRfpDownpayment: EditText
+    private lateinit var btnCalculateRfp: Button
+    private lateinit var btnClearRfp: Button
+    private lateinit var llRfpOutputBox: LinearLayout
+    private lateinit var tvRfpOutputTitle: TextView
+    private lateinit var tvRfpOutput: TextView
+
     // Exposed latest PO record so Feature 3 (Co-Developer) can optionally read or auto-fill from it
     val latestPoRecord: PoRecord?
         get() = poRecords.lastOrNull()
@@ -74,6 +91,7 @@ class MainActivity : AppCompatActivity() {
         tvSessionStats = findViewById(R.id.tvSessionStats)
         bindFeature1Views()
         bindFeature2Views()
+        bindFeature3Views()
 
         // 2. Attach button click listeners using setOnClickListener
         setupFeature1MrfGenerator()
@@ -469,16 +487,218 @@ class MainActivity : AppCompatActivity() {
     // PREPARED HOOK FOR CO-DEVELOPER HANDOFF (TURN 2)
     // =========================================================================
 
+    private fun bindFeature3Views() {
+        btnRfpAutofillPo = findViewById(R.id.btnRfpAutofillPo)
+        etRfpPoNumber = findViewById(R.id.etRfpPoNumber)
+        etRfpAwardDate = findViewById(R.id.etRfpAwardDate)
+        etRfpSupplierStatus = findViewById(R.id.etRfpSupplierStatus)
+        btnRfpSetExisting = findViewById(R.id.btnRfpSetExisting)
+        btnRfpSetFirstTime = findViewById(R.id.btnRfpSetFirstTime)
+        etRfpCreditDays = findViewById(R.id.etRfpCreditDays)
+        etRfpPoAmount = findViewById(R.id.etRfpPoAmount)
+        etRfpDownpayment = findViewById(R.id.etRfpDownpayment)
+        btnCalculateRfp = findViewById(R.id.btnCalculateRfp)
+        btnClearRfp = findViewById(R.id.btnClearRfp)
+        llRfpOutputBox = findViewById(R.id.llRfpOutputBox)
+        tvRfpOutputTitle = findViewById(R.id.tvRfpOutputTitle)
+        tvRfpOutput = findViewById(R.id.tvRfpOutput)
+    }
+
     private fun setupFeature3RfpCalculator() {
-        // TODO (Co-Developer - Turn 2 Kotlin Implementation):
-        // 1. Bind Feature 3 XML views with findViewById() (see HANDOFF.md for exact IDs).
-        // 2. Attach setOnClickListener to btnCalculateRfp and btnClearRfp.
-        // 3. Implement RFP Due Date & Credit-Term calculation (PP-13, FR-09, FR-15, TC-F07):
-        //    - Enforce First-Purchase Payment-First Lock (0 days / due before delivery).
-        //    - Otherwise add credit term days (0, 15, or 30) to Award/PO Date (YYYY-MM-DD).
-        //    - Subtract optional downpayment from PO Total using ProcureSyncCalculator.formatPhp().
-        //    - Display dynamic RFP summary via applyOutputBoxStyle(...).
-        //    - Tip: You can also read `latestPoRecord` to allow 1-tap auto-fill from Feature 2!
+        val dateFormat = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        etRfpAwardDate.setText(dateFormat.format(Calendar.getInstance().time))
+
+        btnRfpAutofillPo.setOnClickListener {
+            val latest = latestPoRecord
+            if (latest == null) {
+                applyOutputBoxStyle(
+                    llRfpOutputBox,
+                    tvRfpOutputTitle,
+                    tvRfpOutput,
+                    OutputState.WARNING,
+                    "No PO Generated Yet",
+                    "Generate a Purchase Order in Feature 2 first, or enter a PO Reference No. and Amount manually."
+                )
+                return@setOnClickListener
+            }
+
+            etRfpPoNumber.setText(latest.poNumber)
+            etRfpPoAmount.setText(String.format(java.util.Locale.US, "%.2f", latest.grossTotal))
+            applyOutputBoxStyle(
+                llRfpOutputBox,
+                tvRfpOutputTitle,
+                tvRfpOutput,
+                OutputState.NEUTRAL,
+                "PO Data Copied (${latest.poNumber})",
+                "Copied ${latest.poNumber} (${ProcureSyncCalculator.formatPhp(latest.grossTotal)}) from Feature 2. Complete supplier status and credit days, then tap Compute Due Date & Generate RFP."
+            )
+        }
+
+        btnRfpSetExisting.setOnClickListener {
+            etRfpSupplierStatus.setText("Existing Supplier")
+        }
+
+        btnRfpSetFirstTime.setOnClickListener {
+            etRfpSupplierStatus.setText("First-Time Supplier")
+        }
+
+        btnCalculateRfp.setOnClickListener {
+            val poNumber = etRfpPoNumber.text.toString().trim()
+            val awardDate = etRfpAwardDate.text.toString().trim()
+            val supplierStatus = etRfpSupplierStatus.text.toString().trim()
+            val creditDaysText = etRfpCreditDays.text.toString().trim()
+            val poAmountText = etRfpPoAmount.text.toString().trim()
+            val downpaymentText = etRfpDownpayment.text.toString().trim()
+
+            if (poNumber.isEmpty() || awardDate.isEmpty() || supplierStatus.isEmpty() ||
+                creditDaysText.isEmpty() || poAmountText.isEmpty()
+            ) {
+                applyOutputBoxStyle(
+                    llRfpOutputBox,
+                    tvRfpOutputTitle,
+                    tvRfpOutput,
+                    OutputState.ERROR,
+                    "Incomplete RFP Details",
+                    "Please fill in PO Reference No., Award Date, Supplier Status, Credit Days, and PO Total Amount."
+                )
+                return@setOnClickListener
+            }
+
+            if (!ProcureSyncCalculator.isValidIsoDate(awardDate)) {
+                applyOutputBoxStyle(
+                    llRfpOutputBox,
+                    tvRfpOutputTitle,
+                    tvRfpOutput,
+                    OutputState.ERROR,
+                    "Invalid Award Date",
+                    "Award / PO Date must be a valid calendar date in YYYY-MM-DD format (e.g. 2026-12-15)."
+                )
+                return@setOnClickListener
+            }
+
+            val requestedCreditDays = creditDaysText.toIntOrNull()
+            if (requestedCreditDays == null || requestedCreditDays !in listOf(0, 15, 30)) {
+                applyOutputBoxStyle(
+                    llRfpOutputBox,
+                    tvRfpOutputTitle,
+                    tvRfpOutput,
+                    OutputState.ERROR,
+                    "Invalid Credit Term",
+                    "Supplier Credit Days must be 0, 15, or 30."
+                )
+                return@setOnClickListener
+            }
+
+            val poAmount = poAmountText.toDoubleOrNull()
+            if (poAmount == null || poAmount <= 0.0) {
+                applyOutputBoxStyle(
+                    llRfpOutputBox,
+                    tvRfpOutputTitle,
+                    tvRfpOutput,
+                    OutputState.ERROR,
+                    "Invalid PO Amount",
+                    "PO Total Amount must be greater than 0."
+                )
+                return@setOnClickListener
+            }
+
+            val downpayment = if (downpaymentText.isEmpty()) 0.0 else downpaymentText.toDoubleOrNull()
+            if (downpayment == null || downpayment < 0.0 || downpayment > poAmount) {
+                applyOutputBoxStyle(
+                    llRfpOutputBox,
+                    tvRfpOutputTitle,
+                    tvRfpOutput,
+                    OutputState.ERROR,
+                    "Invalid Downpayment",
+                    "Downpayment must be between 0.00 and PO Total Amount (${ProcureSyncCalculator.formatPhp(poAmount)})."
+                )
+                return@setOnClickListener
+            }
+
+            val normalizedStatus = supplierStatus.lowercase(java.util.Locale.US)
+            val isFirstTime = normalizedStatus.contains("first") || normalizedStatus.contains("new")
+            val isExisting = normalizedStatus.contains("existing")
+
+            if (!isFirstTime && !isExisting) {
+                applyOutputBoxStyle(
+                    llRfpOutputBox,
+                    tvRfpOutputTitle,
+                    tvRfpOutput,
+                    OutputState.ERROR,
+                    "Unrecognized Supplier Status",
+                    "Enter \"Existing Supplier\" or \"First-Time Supplier\" (or use the quick-select buttons)."
+                )
+                return@setOnClickListener
+            }
+
+            val result = ProcureSyncCalculator.calculateRfpSchedule(
+                awardDate = awardDate,
+                requestedCreditDays = requestedCreditDays,
+                isFirstTimeSupplier = isFirstTime,
+                poAmount = poAmount,
+                downpayment = downpayment
+            )
+
+            val record = RfpRecord(
+                poNumber = poNumber,
+                awardDate = awardDate,
+                dueDate = result.dueDate,
+                supplierStatus = if (isFirstTime) "First-Time Supplier" else "Existing Supplier",
+                requestedCreditDays = requestedCreditDays,
+                effectiveCreditDays = result.effectiveCreditDays,
+                isFirstPurchaseLockApplied = result.isFirstPurchaseLockApplied,
+                poAmount = poAmount,
+                downpayment = downpayment,
+                netPayable = result.netPayable
+            )
+            rfpRecords.add(record)
+            updateSequencePreviews()
+
+            val lockNote = if (result.isFirstPurchaseLockApplied) {
+                "FR-09 First-Purchase Lock Applied: 0 credit days (Payment First — Due Immediately Before Delivery)."
+            } else {
+                "Credit Term Applied: ${result.effectiveCreditDays} days from Award Date."
+            }
+
+            val state = if (result.isFirstPurchaseLockApplied && requestedCreditDays > 0) {
+                OutputState.WARNING
+            } else {
+                OutputState.SUCCESS
+            }
+
+            applyOutputBoxStyle(
+                llRfpOutputBox,
+                tvRfpOutputTitle,
+                tvRfpOutput,
+                state,
+                "RFP Generated · Ref $poNumber",
+                "PO / RFP Reference: $poNumber\n" +
+                    "Supplier Status: ${record.supplierStatus}\n" +
+                    "Award Date: $awardDate\n" +
+                    "Payment Due Date: ${result.dueDate}\n" +
+                    "Policy: $lockNote\n" +
+                    "PO Total: ${ProcureSyncCalculator.formatPhp(poAmount)}\n" +
+                    "Downpayment: ${ProcureSyncCalculator.formatPhp(downpayment)}\n" +
+                    "Net RFP Payable: ${ProcureSyncCalculator.formatPhp(result.netPayable)}"
+            )
+        }
+
+        btnClearRfp.setOnClickListener {
+            etRfpPoNumber.text.clear()
+            etRfpAwardDate.setText(dateFormat.format(Calendar.getInstance().time))
+            etRfpSupplierStatus.text.clear()
+            etRfpCreditDays.text.clear()
+            etRfpPoAmount.text.clear()
+            etRfpDownpayment.setText("0.00")
+            applyOutputBoxStyle(
+                llRfpOutputBox,
+                tvRfpOutputTitle,
+                tvRfpOutput,
+                OutputState.NEUTRAL,
+                "RFP Payment Schedule Output",
+                "Enter PO reference, award date, supplier status, credit days, and amount, then tap Compute Due Date & Generate RFP."
+            )
+        }
     }
 
     // =========================================================================
@@ -534,7 +754,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateSequencePreviews() {
-        tvSessionStats.text = "MRFs: ${mrfRecords.size} · POs: ${poRecords.size}"
+        tvSessionStats.text = "MRFs: ${mrfRecords.size} · POs: ${poRecords.size} · RFPs: ${rfpRecords.size}"
         tvNextMrfPreview.text = "Next: ${ProcureSyncCalculator.formatMrfNumber(currentYear, nextMrfSequence)}"
         tvNextPoPreview.text = "Next: ${ProcureSyncCalculator.formatPoNumber(currentYear, currentMonth, nextPoMonthlySequence)}"
     }

@@ -834,12 +834,12 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_ps_pill_yellow"
+                        android:background="@drawable/bg_ps_pill_orange"
                         android:paddingStart="10dp"
                         android:paddingTop="3dp"
                         android:paddingEnd="10dp"
                         android:paddingBottom="3dp"
-                        android:text="MODULE M5 · CO-DEV HANDOFF"
+                        android:text="MODULE M5 · FR-09 / FR-15"
                         android:textColor="@color/ps_text"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -871,15 +871,272 @@
                     android:textColor="@color/ps_text_muted"
                     android:textSize="12sp" />
 
-                <!-- =============================================================== -->
-                <!-- TODO (Co-Developer - Turn 2 XML Implementation):                -->
-                <!-- Replace llFeature3HandoffBanner below with the Feature 3        -->
-                <!-- EditTexts, Buttons, and Dynamic Output Box using @drawable/     -->
-                <!-- bg_ps_input, bg_ps_btn_primary, bg_ps_btn_secondary, and        -->
-                <!-- bg_ps_output. See HANDOFF.md for exact component IDs & specs!   -->
-                <!-- =============================================================== -->
+                <Button
+                    android:id="@+id/btnRfpAutofillPo"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_ps_btn_secondary"
+                    android:text="Autofill from Latest Generated PO"
+                    android:textAllCaps="false"
+                    android:textColor="@color/ps_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
                 <LinearLayout
-                    android:id="@+id/llFeature3HandoffBanner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="PO / RFP Reference No."
+                            android:textColor="@color/ps_text_secondary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/etRfpPoNumber"
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:layout_marginTop="4dp"
+                            android:background="@drawable/bg_ps_input"
+                            android:hint="e.g. P2026-1201"
+                            android:inputType="textCapCharacters"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:textColor="@color/ps_text"
+                            android:textColorHint="@color/ps_text_muted"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Award / PO Date (YYYY-MM-DD)"
+                            android:textColor="@color/ps_text_secondary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/etRfpAwardDate"
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:layout_marginTop="4dp"
+                            android:background="@drawable/bg_ps_input"
+                            android:hint="YYYY-MM-DD"
+                            android:inputType="date"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:textColor="@color/ps_text"
+                            android:textColorHint="@color/ps_text_muted"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Supplier Status (FR-09 First-Purchase Lock)"
+                    android:textColor="@color/ps_text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/etRfpSupplierStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="42dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_ps_input"
+                    android:hint="Existing Supplier or First-Time Supplier"
+                    android:inputType="text"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:textColor="@color/ps_text"
+                    android:textColorHint="@color/ps_text_muted"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnRfpSetExisting"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_ps_btn_secondary"
+                        android:text="Existing Supplier"
+                        android:textAllCaps="false"
+                        android:textColor="@color/ps_text"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btnRfpSetFirstTime"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_ps_btn_secondary"
+                        android:text="First-Time Supplier"
+                        android:textAllCaps="false"
+                        android:textColor="@color/ps_text"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Credit Days (0/15/30)"
+                            android:textColor="@color/ps_text_secondary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/etRfpCreditDays"
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:layout_marginTop="4dp"
+                            android:background="@drawable/bg_ps_input"
+                            android:hint="0, 15, 30"
+                            android:inputType="number"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:textColor="@color/ps_text"
+                            android:textColorHint="@color/ps_text_muted"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="PO Total (PHP)"
+                            android:textColor="@color/ps_text_secondary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/etRfpPoAmount"
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:layout_marginTop="4dp"
+                            android:background="@drawable/bg_ps_input"
+                            android:hint="e.g. 38375.00"
+                            android:inputType="numberDecimal"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:textColor="@color/ps_text"
+                            android:textColorHint="@color/ps_text_muted"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Downpayment (PHP)"
+                            android:textColor="@color/ps_text_secondary"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/etRfpDownpayment"
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:layout_marginTop="4dp"
+                            android:background="@drawable/bg_ps_input"
+                            android:hint="0.00"
+                            android:inputType="numberDecimal"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="0.00"
+                            android:textColor="@color/ps_text"
+                            android:textColorHint="@color/ps_text_muted"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnCalculateRfp"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="2"
+                        android:background="@drawable/bg_ps_btn_primary"
+                        android:text="Compute Due Date &amp; Generate RFP"
+                        android:textAllCaps="false"
+                        android:textColor="@color/ps_text"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btnClearRfp"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_ps_btn_secondary"
+                        android:text="Clear"
+                        android:textAllCaps="false"
+                        android:textColor="@color/ps_text"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/llRfpOutputBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
@@ -888,20 +1145,21 @@
                     android:padding="12dp">
 
                     <TextView
+                        android:id="@+id/tvRfpOutputTitle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Ready for Co-Developer Implementation (Turn 2)"
+                        android:text="RFP Payment Schedule Output"
                         android:textColor="@color/ps_text"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/tvRfpHandoffPlaceholder"
+                        android:id="@+id/tvRfpOutput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:lineSpacingExtra="2dp"
-                        android:text="Card container, PROCURE-SYNC styles, and helper hooks in MainActivity.kt are ready. Open HANDOFF.md for the complete Feature 3 XML IDs and Kotlin IPO specification."
+                        android:text="Enter PO reference, award date, supplier status, credit days, and amount, then tap Compute Due Date &amp; Generate RFP."
                         android:textColor="@color/ps_text_muted"
                         android:textSize="12sp" />
                 </LinearLayout>

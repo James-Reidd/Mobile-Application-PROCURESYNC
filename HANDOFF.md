@@ -107,7 +107,14 @@ Replace `llFeature3HandoffBanner` inside `llFeature3Card` in `app/src/main/res/l
 
 ---
 
-## 5. Turn 3 Checklist (After Feature 3 Is Handed Back)
+## 5. Turn 2 Accomplishments (Co-Developer)
+- **Feature 3 Implemented (`activity_main.xml`, `ProcurementModels.kt`, `MainActivity.kt`):**
+  - Replaced `llFeature3HandoffBanner` inside `llFeature3Card` with the full **RFP Payment Due Date & Credit-Term Calculator** UI (`btnRfpAutofillPo`, `etRfpPoNumber`, `etRfpAwardDate`, `etRfpSupplierStatus`, `btnRfpSetExisting`, `btnRfpSetFirstTime`, `etRfpCreditDays`, `etRfpPoAmount`, `etRfpDownpayment`, `btnCalculateRfp`, `btnClearRfp`, `llRfpOutputBox`, `tvRfpOutputTitle`, `tvRfpOutput`) and updated the Card 3 pill badge to `"MODULE M5 · FR-09 / FR-15"` (`@drawable/bg_ps_pill_orange`).
+  - Added `RfpRecord`, `RfpCalculationResult`, `isValidIsoDate`, `addDaysToIsoDate`, and `calculateRfpSchedule` in `ProcureSyncCalculator` using `minSdk 24`-compatible `SimpleDateFormat` and `Calendar`.
+  - Wired `bindFeature3Views()` and `setupFeature3RfpCalculator()` in `MainActivity.kt`, enforcing `FR-09` First-Purchase Payment-First Lock (`0` credit days for First-Time Suppliers), `TC-F07` credit-term due date addition (`0`, `15`, or `30` days), and `Net RFP Payable = PO Total - Downpayment`, plus `tvSessionStats` (`MRFs / POs / RFPs`).
+  - Added unit tests in `ProcurementLogicTest.kt` for `TC-F07` (30-day supplier due date) and `FR-09` (first-time supplier Payment-First lock).
+
+## 6. Turn 3 Checklist (After Feature 3 Is Handed Back)
 - [ ] Verify all 3 features run end-to-end on Android Emulator / Physical Android Phone.
 - [ ] Capture the **9 required screenshots** (Initial UI, Actual Input, Generated Output for Features 1, 2, and 3).
 - [ ] Finalize Group Number & App Name and package `GroupXX_AppName_Project.zip`.
