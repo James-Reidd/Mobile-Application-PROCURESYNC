@@ -1,6 +1,8 @@
 package com.tgfsi.procuresync
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -65,5 +67,13 @@ class ProcurementLogicTest {
         assertEquals(0, result.effectiveCreditDays)
         assertEquals(true, result.isFirstPurchaseLockApplied)
         assertEquals(25000.00, result.netPayable, 0.001)
+    }
+
+    @Test
+    fun isoDateValidation_acceptsValidDates_andRejectsMalformedInput() {
+        assertTrue(ProcureSyncCalculator.isValidIsoDate("2026-12-15"))
+        assertFalse(ProcureSyncCalculator.isValidIsoDate("2026-02-30"))
+        assertFalse(ProcureSyncCalculator.isValidIsoDate("2026-1-5"))
+        assertFalse(ProcureSyncCalculator.isValidIsoDate("12/15/2026"))
     }
 }

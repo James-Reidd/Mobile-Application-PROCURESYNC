@@ -135,15 +135,19 @@ object ProcureSyncCalculator {
         return "PHP ${formatter.format(amount)}"
     }
 
+    private val ISO_DATE_REGEX = Regex("^\\d{4}-\\d{2}-\\d{2}$")
+
     /**
-     * Validates an ISO date string (YYYY-MM-DD) using minSdk 24-compatible SimpleDateFormat.
+     * Validates a strict ISO date string (YYYY-MM-DD) using minSdk 24-compatible SimpleDateFormat.
      */
     fun isValidIsoDate(dateStr: String): Boolean {
+        val trimmed = dateStr.trim()
+        if (!ISO_DATE_REGEX.matches(trimmed)) return false
         val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
             isLenient = false
         }
         return try {
-            sdf.parse(dateStr.trim()) != null
+            sdf.parse(trimmed) != null
         } catch (_: Exception) {
             false
         }

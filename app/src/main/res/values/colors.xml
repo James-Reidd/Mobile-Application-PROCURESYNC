@@ -20,6 +20,7 @@
     <!-- Typography -->
     <color name="ps_text">#141414</color>
     <color name="ps_text_muted">#55585C</color>
+    <color name="ps_text_secondary">#55585C</color>
     <color name="ps_text_hint">#8E8E89</color>
 
     <!-- Status Fills & Foregrounds -->
