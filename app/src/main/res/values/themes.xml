@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AppCompat Light theme so standard XML <Button> and <EditText> honor exact DESIGN.md drawables -->
+    <style name="Theme.ProcureSyncMobile" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/ps_brand_orange</item>
+        <item name="colorPrimaryDark">@color/ps_text</item>
+        <item name="colorAccent">@color/ps_link_blue</item>
+        <item name="android:statusBarColor">@color/ps_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@color/ps_ground</item>
+    </style>
+</resources>

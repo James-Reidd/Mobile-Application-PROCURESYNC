@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Official PROCURE-SYNC Design System Tokens (from DESIGN.md) -->
+    <color name="ps_brand_orange">#FE7F01</color>
+    <color name="ps_brand_orange_hover">#F07700</color>
+    <color name="ps_brand_orange_edge">#D96C00</color>
+    <color name="ps_brand_black">#000000</color>
+    <color name="ps_orange_tint">#FFF0E0</color>
+    <color name="ps_orange_tint_border">#F6CBA0</color>
+    <color name="ps_link_blue">#036BBC</color>
+    <color name="ps_accent_yellow">#FEAF01</color>
+
+    <!-- Surfaces & Borders -->
+    <color name="ps_ground">#F5F5F3</color>
+    <color name="ps_surface">#FFFFFF</color>
+    <color name="ps_surface_sunken">#FAFAF9</color>
+    <color name="ps_border">#E3E3E0</color>
+    <color name="ps_border_strong">#C9C9C5</color>
+
+    <!-- Typography -->
+    <color name="ps_text">#141414</color>
+    <color name="ps_text_muted">#55585C</color>
+    <color name="ps_text_hint">#8E8E89</color>
+
+    <!-- Status Fills & Foregrounds -->
+    <color name="ps_status_neutral">#ECECEA</color>
+    <color name="ps_status_blue">#E1EEF8</color>
+    <color name="ps_status_yellow">#FFF1CC</color>
+    <color name="ps_status_orange">#FFE6CC</color>
+    <color name="ps_status_red">#FDE3E3</color>
+    <color name="ps_status_red_border">#F3B6B3</color>
+    <color name="ps_danger_text">#B42318</color>
+    <color name="ps_status_green">#EAF3DA</color>
+    <color name="ps_status_green_border">#BDD896</color>
+    <color name="ps_success_text">#365E08</color>
+</resources>
