@@ -114,8 +114,14 @@ Replace `llFeature3HandoffBanner` inside `llFeature3Card` in `app/src/main/res/l
   - Wired `bindFeature3Views()` and `setupFeature3RfpCalculator()` in `MainActivity.kt`, enforcing `FR-09` First-Purchase Payment-First Lock (`0` credit days for First-Time Suppliers), `TC-F07` credit-term due date addition (`0`, `15`, or `30` days), and `Net RFP Payable = PO Total - Downpayment`, plus `tvSessionStats` (`MRFs / POs / RFPs`).
   - Added unit tests in `ProcurementLogicTest.kt` for `TC-F07` (30-day supplier due date) and `FR-09` (first-time supplier Payment-First lock).
 
-## 6. Turn 3 Checklist (After Feature 3 Is Handed Back)
-- [ ] Verify all 3 features run end-to-end on Android Emulator / Physical Android Phone.
-- [ ] Capture the **9 required screenshots** (Initial UI, Actual Input, Generated Output for Features 1, 2, and 3).
-- [ ] Finalize Group Number & App Name and package `GroupXX_AppName_Project.zip`.
-- [ ] Compile `GroupXX_AppName_Documentation.pdf` (Cover Page, Overview, 3 Features, IPO Table, Screenshots, Member Contributions, References).
+## 6. Turn 3 Checklist & Production Handoff (Next Steps)
+- [ ] **Open in Android Studio:** `File → Open` the `Mobile-Application-PROCURESYNC` folder so Android Studio configures `local.properties` / `ANDROID_HOME` and syncs Gradle.
+- [ ] **Verify Build & Unit Tests:** Run `./gradlew assembleDebug testDebugUnitTest` (or run `ProcurementLogicTest.kt` in Android Studio) and confirm `BUILD SUCCESSFUL` and all tests pass.
+- [ ] **End-to-End Emulator / Device Run:** Test Features 1, 2, and 3 (including `Autofill from Latest Generated PO` from Feature 2 → Feature 3).
+- [ ] **Capture 9 Required Screenshots:** Initial UI, Actual Input, and Generated Output for Features 1, 2, and 3.
+- [ ] **Package Deliverables:**
+  - `GroupXX_ProcureSync_Project.zip` (complete Android Studio project)
+  - `GroupXX_ProcureSync_Documentation.pdf` (compiled from `DOCUMENTATION_DRAFT.md` + the 9 screenshots)
+
+### Ready-to-Paste AI Prompt for Turn 3 (Co-Developer / Teammate)
+> *"Read `HANDOFF.md` and `DOCUMENTATION_DRAFT.md`. Turns 1 and 2 are complete (Features 1, 2, and 3 are implemented and unit-tested). Help me verify `./gradlew assembleDebug testDebugUnitTest` in Android Studio, run through the 3 features on the emulator/device to capture the 9 required screenshots, and finalize `GroupXX_ProcureSync_Project.zip` and `GroupXX_ProcureSync_Documentation.pdf`."*
